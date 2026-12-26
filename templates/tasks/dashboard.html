@@ -1,0 +1,32 @@
+{% extends 'tasks/base.html' %}
+{% block content %}
+<h1>Task Dashboard</h1>
+
+{% if user.is_staff %}
+<p>Administrator: Viewing all users' tasks.</p>
+{% endif %}
+
+<a class="btn" href="{% url 'add_task' %}">+ Add Task</a>
+
+<div class="tasks">
+{% for task in tasks %}
+    <div class="card">
+        <h2>{{ task.title }}</h2>
+        <p>{{ task.description }}</p>
+        <p>Status: {{ task.status }}</p>
+        {% if user.is_staff %}
+            <p>Owner: {{ task.user.username }}</p>
+        {% endif %}
+
+        <a href="{% url 'edit_task' task.id %}">Edit</a>
+
+        <form method="post" action="{% url 'delete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+{% empty %}
+    <p>No tasks available. Add your first task!</p>
+{% endfor %}
+</div>
+{% endblock %}
